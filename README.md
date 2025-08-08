@@ -5,7 +5,7 @@ It is designed to simplify and automate the combination of partial protobuf serv
 
 ProtoMerge is used internally at [Judica](https://judica.app) to generate unified protobuf files from modular fragments across projects.
 
-This project is **source-available** and provided for transparency and internal use.
+This project is provided for transparency and internal use.
 It is **not** intended as a general-purpose public tool, and **external contributions are not accepted**.
 
 > [!caution]
