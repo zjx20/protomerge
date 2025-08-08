@@ -8,7 +8,7 @@ ProtoMerge is used internally at [Judica](https://judica.app) to generate unifie
 This project is **source-available** and provided for transparency and internal use.
 It is **not** intended as a general-purpose public tool, and **external contributions are not accepted**.
 
-> \[!caution]
+> [!caution]
 > ProtoMerge is experimental and may lack comprehensive validation or advanced protobuf features.
 > Support is limited to the Judica team.
 
@@ -29,7 +29,7 @@ go install gitlab.com/judica-app/protomerge/cmd/protomerge@latest
 
 ## Usage
 
-> \[!note]
+> [!note]
 > ProtoMerge is a CLI tool designed for local invocation or automation in build pipelines.
 
 ```bash
