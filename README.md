@@ -8,7 +8,7 @@ ProtoMerge is used internally at [Judica](https://judica.app) to generate unifie
 This project is **source-available** and provided for transparency and internal use.
 It is **not** intended as a general-purpose public tool, and **external contributions are not accepted**.
 
-> [!caution]
+> \[!caution]
 > ProtoMerge is experimental and may lack comprehensive validation or advanced protobuf features.
 > Support is limited to the Judica team.
 
@@ -18,16 +18,18 @@ It is **not** intended as a general-purpose public tool, and **external contribu
 * 🧱 Extract and combine `service`, `message`, `enum`, and `rpc` blocks
 * ⚙️ Configurable package name and Go package option for the generated file
 * 📁 Recursively processes input directories for fragments
+* 🧹 Minifies the output by removing unnecessary whitespace and comments
 * 💡 Lightweight and minimal dependencies (pure Go)
 
 ## Install
+
 ```bash
 go install gitlab.com/judica-app/protomerge/cmd/protomerge@latest
 ```
 
 ## Usage
 
-> [!note]
+> \[!note]
 > ProtoMerge is a CLI tool designed for local invocation or automation in build pipelines.
 
 ```bash
@@ -61,7 +63,8 @@ Running:
 protomerge --input fragments --output proto/merged.proto --package judica.api --go_package github.com/judica/api/proto --service JudicaService
 ```
 
-Produces a single `merged.proto` file that combines imports, messages, enums, and RPC service definitions.
+Produces a single `merged.proto` file that combines imports, messages, enums, and RPC service definitions,
+**and minifies the output by removing unnecessary whitespace and comments.**
 
 ---
 
