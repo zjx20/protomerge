@@ -1,0 +1,33 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  OUTDIR: compiled
+
+tasks:
+  tidy:
+    desc: "Run go mod tidy"
+    cmds:
+      - echo "Running go mod tidy..."
+      - go mod tidy
+      - echo "Done."
+    silent: true
+  build:
+    deps:
+      - tidy
+    desc: "Build the Go binary"
+    cmds:
+      - echo "Building go binary..."
+      - go build -o {{.OUTDIR}}/bin/protomerge ./cmd/protomerge
+      - echo "Done."
+    silent: true
+  run:
+    desc: "Run the Go binary"
+    deps:
+      - build
+    cmds:
+      - echo "Running binary..."
+      - ./{{.OUTDIR}}/bin/protomerge
+    silent: true
+

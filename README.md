@@ -1,93 +1,77 @@
 # ProtoMerge
 
+**ProtoMerge** is a lightweight CLI tool written in Go for merging multiple Protobuf fragment files into a single consolidated `.proto` file.
+It is designed to simplify and automate the combination of partial protobuf service definitions, messages, enums, and RPCs from scattered fragment files.
 
+ProtoMerge is used internally at [Judica](https://judica.app) to generate unified protobuf files from modular fragments across projects.
 
-## Getting started
+This project is **source-available** and provided for transparency and internal use.
+It is **not** intended as a general-purpose public tool, and **external contributions are not accepted**.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+> \[!caution]
+> ProtoMerge is experimental and may lack comprehensive validation or advanced protobuf features.
+> Support is limited to the Judica team.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Features
 
-## Add your files
+* 🔀 Merge multiple `.fragment.proto` files into a single `.proto` output
+* 🧱 Extract and combine `service`, `message`, `enum`, and `rpc` blocks
+* ⚙️ Configurable package name and Go package option for the generated file
+* 📁 Recursively processes input directories for fragments
+* 💡 Lightweight and minimal dependencies (pure Go)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+## Install
+```bash
+go install gitlab.com/judica-app/protomerge/cmd/protomerge@latest
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/judica-app/protomerge.git
-git branch -M master
-git push -uf origin master
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/judica-app/protomerge/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+> \[!note]
+> ProtoMerge is a CLI tool designed for local invocation or automation in build pipelines.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+protomerge --input path/to/fragments --output merged/output.proto --package mypackage --go_package github.com/myorg/mypkg
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### CLI Flags
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+* `--input` (required) — directory containing `.fragment.proto` files to merge
+* `--output` — output `.proto` file path (default: `output.proto`)
+* `--package` — protobuf package name for the generated file (default: `main`)
+* `--go_package` — optional Go package option string for the generated file
+* `--service` — service name to use in the generated proto (default: `MyService`)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+---
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Example
+
+Given a folder of protobuf fragment files:
+
+```
+fragments/
+├── user.fragment.proto
+├── auth.fragment.proto
+└── common.fragment.proto
+```
+
+Running:
+
+```bash
+protomerge --input fragments --output proto/merged.proto --package judica.api --go_package github.com/judica/api/proto --service JudicaService
+```
+
+Produces a single `merged.proto` file that combines imports, messages, enums, and RPC service definitions.
+
+---
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is licensed under the **BSD-3-Clause license**.
+You are free to use, modify, and distribute the software under the terms of the BSD-3-Clause license.
+
+See [`LICENSE`](./LICENSE) for full details.
+
+## Contact
+
+Questions? Reach out to [opensource@judica.app](mailto:opensource@judica.app).
