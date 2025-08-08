@@ -6,9 +6,11 @@ import (
 	"strings"
 )
 
-func Parse(protoContent string) ([]string, error) {
-	scanner := bufio.NewScanner(strings.NewReader(protoContent))
-	rpcStartRe := regexp.MustCompile(`^\s*rpc\s+(\w+)\s*\([^)]*\)\s+returns\s*\([^)]*\)\s*(\{)?`)
+func Parse(content string) ([]string, error) {
+	scanner := bufio.NewScanner(strings.NewReader(content))
+
+	// Matches start of an RPC line: rpc <name> ( ... ) returns ( ... ) [optional {]
+	rpcStartRe := regexp.MustCompile(`^\s*rpc\s+\w+\s*\(.*\)\s*returns\s*\(.*\)\s*(\{)?`)
 
 	var rpcs []string
 	var capturing bool
@@ -19,42 +21,36 @@ func Parse(protoContent string) ([]string, error) {
 		line := scanner.Text()
 
 		if !capturing {
-			// Look for rpc start line
-			if matches := rpcStartRe.FindStringSubmatch(line); matches != nil {
+			if rpcStartRe.MatchString(line) {
 				capturing = true
+				braceDepth = 0
 				builder.Reset()
-				builder.WriteString(line)
-				builder.WriteByte('\n')
-
-				// If line ends with '{', braceDepth = 1, else 0
-				if matches[2] == "{" {
-					braceDepth = 1
-				} else {
-					braceDepth = 0
-					// No block, end capture here
-					rpcs = append(rpcs, builder.String())
-					capturing = false
-				}
-			}
-		} else {
-			// We are inside a rpc block, track braces
-			builder.WriteString(line)
-			builder.WriteByte('\n')
-
-			for _, c := range line {
-				if c == '{' {
-					braceDepth++
-				} else if c == '}' {
-					braceDepth--
-				}
-			}
-
-			if braceDepth == 0 {
-				// End of rpc block
-				rpcs = append(rpcs, builder.String())
-				capturing = false
+			} else {
+				continue
 			}
 		}
+
+		builder.WriteString(line)
+		builder.WriteByte('\n')
+
+		// Count braces if we are capturing
+		for _, c := range line {
+			if c == '{' {
+				braceDepth++
+			} else if c == '}' {
+				braceDepth--
+			}
+		}
+
+		// If rpc declaration has no brace (single line), or braces balanced, stop capturing
+		if braceDepth <= 0 {
+			capturing = false
+			rpcs = append(rpcs, builder.String())
+		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, err
 	}
 
 	return rpcs, nil
