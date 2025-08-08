@@ -10,6 +10,7 @@ import (
 
 	parseenum "gitlab.com/judica-app/protomerge/internal/parse-enum"
 	parsemessage "gitlab.com/judica-app/protomerge/internal/parse-message"
+	parserpc "gitlab.com/judica-app/protomerge/internal/parse-rpc"
 )
 
 func main() {
@@ -110,10 +111,11 @@ func main() {
 
 			contentStr := string(content)
 
-			rpcre := regexp.MustCompile(`(?ms)rpc\s+([A-Za-z_]\w*)\s*\(\s*(stream\s+)?\s*(\.?[\w.]+)\s*\)\s*returns\s*\(\s*(stream\s+)?\s*(\.?[\w.]+)\s*\)\s*(?:\{.*?\})?\s*(?:\{.*?\})?\s*;?`)
-
-			rpcMatches := rpcre.FindAllString(contentStr, -1)
-			rpcSlice = append(rpcSlice, rpcMatches...)
+			rpcs, err := parserpc.Parse(contentStr)
+			if err != nil {
+				return fmt.Errorf("error parsing RPCs in file '%s': %v", path, err)
+			}
+			rpcSlice = append(rpcSlice, rpcs...)
 
 			importre := regexp.MustCompile(`(?m)^\s*import\s+(?:public\s+)?\"([^\"]+)\"\s*;?`)
 
