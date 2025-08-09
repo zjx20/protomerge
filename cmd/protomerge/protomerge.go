@@ -153,19 +153,26 @@ func main() {
 			importMatches := importre.FindAllString(contentStr, -1)
 			importSlice = append(importSlice, importMatches...)
 
-			messages, err := parsemessage.Parse(contentStr)
-			if err != nil {
-				return fmt.Errorf("error parsing messages in file '%s': %v", path, err)
+			for i, imp := range importSlice {
+				importSlice[i] = strings.TrimSpace(imp)
+				if !strings.HasSuffix(importSlice[i], ";") {
+					importSlice[i] += ";"
+				}
+
+				messages, err := parsemessage.Parse(contentStr)
+				if err != nil {
+					return fmt.Errorf("error parsing messages in file '%s': %v", path, err)
+				}
+
+				messageSlice = append(messageSlice, messages...)
+
+				enums, err := parseenum.Parse(contentStr)
+				if err != nil {
+					return fmt.Errorf("error parsing enums in file '%s': %v", path, err)
+				}
+				enumSlice = append(enumSlice, enums...)
+
 			}
-
-			messageSlice = append(messageSlice, messages...)
-
-			enums, err := parseenum.Parse(contentStr)
-			if err != nil {
-				return fmt.Errorf("error parsing enums in file '%s': %v", path, err)
-			}
-			enumSlice = append(enumSlice, enums...)
-
 		}
 
 		return nil
