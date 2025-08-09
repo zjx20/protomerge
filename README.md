@@ -68,6 +68,9 @@ Produces a single `merged.proto` file that combines imports, messages, enums, an
 
 ---
 
+## Future Plans
+ProtoMerge currently merges all rpc definitions into one service in the compiled protobuf file regardless of what service they were defined under in the source fragments. We plan to make ProtoMerge only merge rpc definitions across fragments when the services they are defined under share the same name, different services will net different services in the compiled output allowing for fragmentation without sacrificing multiple services.
+
 ## License
 
 This project is licensed under the **BSD-3-Clause license**.
