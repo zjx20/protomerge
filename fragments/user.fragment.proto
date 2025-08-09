@@ -1,0 +1,28 @@
+import "google/protobuf/timestamp.proto";
+
+service DBGateway {
+    rpc DeleteUsersOlderThan30Minutes (DeleteUsersOlderThan30MinutesRequest) returns (DeleteUsersOlderThan30MinutesResponse) {}
+    rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse) {}
+    rpc GetSession (GetSessionRequest) returns (GetSessionResponse) {}
+}
+
+message DeleteUsersOlderThan30MinutesRequest {}
+
+
+message DeleteUsersOlderThan30MinutesResponse {}
+
+message DeleteUserRequest {
+    string id = 1;
+}
+
+message DeleteUserResponse {}
+
+message GetSessionRequest {
+    string session_id = 1;
+}
+
+message GetSessionResponse {
+    bool exists = 1;
+    string user_id = 2;
+    google.protobuf.Timestamp expires_at = 3;
+}

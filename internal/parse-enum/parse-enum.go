@@ -25,9 +25,10 @@ func Parse(proto string) ([]string, error) {
 
 		// Count braces in this line
 		for _, ch := range line {
-			if ch == '{' {
+			switch ch {
+			case '{':
 				braceDepth++
-			} else if ch == '}' {
+			case '}':
 				braceDepth--
 			}
 		}

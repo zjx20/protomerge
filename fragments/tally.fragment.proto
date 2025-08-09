@@ -1,0 +1,37 @@
+service DBGatway {
+    rpc TrackPageView (TrackPageViewRequest) returns (TrackPageViewResponse) {}
+    rpc CreateSession (CreateSessionRequest) returns (CreateSessionResponse) {}
+}
+
+service DBGatway {
+    rpc TrackPageView (TrackPageViewRequest) returns (TrackPageViewResponse) {}
+    rpc CreateSession (CreateSessionRequest) returns (CreateSessionResponse) {}
+}
+
+enum PageViewDomain {
+    DOMAIN_CORE = 0; // Core domain
+    DOMAIN_DOCUMENTATION = 1; // Documentation domain
+    
+}
+
+message TrackPageViewRequest {
+    string session_id = 1;
+    string page = 2;
+    optional string referer = 3;
+    PageViewDomain domain = 4;
+}
+
+message TrackPageViewResponse {
+    bool success = 1;
+}
+
+message CreateSessionRequest {
+    optional string user_id = 1;
+    string browser = 2;
+    string os = 3;
+    string device = 4;
+}
+
+message CreateSessionResponse {
+    string session_id = 1;
+}

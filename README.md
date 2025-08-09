@@ -5,12 +5,8 @@ It is designed to simplify and automate the combination of partial protobuf serv
 
 ProtoMerge is used internally at [Judica](https://judica.app) to generate unified protobuf files from modular fragments across projects.
 
-This project is provided for transparency and internal use.
-It is **not** intended as a general-purpose public tool, and **external contributions are not accepted**.
-
 > [!caution]
 > ProtoMerge is experimental and may lack comprehensive validation or advanced protobuf features.
-> Support is limited to the Judica team.
 
 ## Features
 
@@ -18,7 +14,7 @@ It is **not** intended as a general-purpose public tool, and **external contribu
 * 🧱 Extract and combine `service`, `message`, `enum`, and `rpc` blocks
 * ⚙️ Configurable package name and Go package option for the generated file
 * 📁 Recursively processes input directories for fragments
-* 🧹 Minifies the output by removing unnecessary whitespace and comments
+* 🧹 Minifies the output by removing unnecessary whitespace and comments (optional)
 * 💡 Lightweight and minimal dependencies (pure Go)
 
 ## Install
@@ -38,11 +34,11 @@ protomerge --input path/to/fragments --output merged/output.proto --package mypa
 
 ### CLI Flags
 
-* `--input` (required) — directory containing `.fragment.proto` files to merge
-* `--output` — output `.proto` file path (default: `output.proto`)
-* `--package` — protobuf package name for the generated file (default: `main`)
-* `--go_package` — optional Go package option string for the generated file
-* `--service` — service name to use in the generated proto (default: `MyService`)
+* `--input` (required) - directory containing `.fragment.proto` files to merge
+* `--output` - output `.proto` file path (default: `output.proto`)
+* `--package` - protobuf package name for the generated file (default: `main`)
+* `--go_package` - optional Go package option string for the generated file
+* `--minify` - whether to minify the generated protobuf file (default: `false`)
 
 ---
 
@@ -60,16 +56,13 @@ fragments/
 Running:
 
 ```bash
-protomerge --input fragments --output proto/merged.proto --package judica.api --go_package github.com/judica/api/proto --service JudicaService
+protomerge --input fragments --output proto/merged.proto --package judica.api --go_package github.com/judica/api/proto
 ```
 
 Produces a single `merged.proto` file that combines imports, messages, enums, and RPC service definitions,
 **and minifies the output by removing unnecessary whitespace and comments.**
 
 ---
-
-## Future Plans
-Currently, ProtoMerge merges all RPC definitions into a single service in the compiled protobuf file, regardless of the service names used in the source fragments. Our goal is to enhance ProtoMerge so that it only merges RPC definitions when the fragments define services with the same name. Fragments defining different service names will result in separate services in the compiled output. This improvement will allow for better service fragmentation without losing support for multiple distinct services.
 
 ## License
 
