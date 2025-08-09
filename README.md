@@ -1,5 +1,8 @@
 # ProtoMerge
 
+> [!warning]
+> ProtoMerge does **not** follow semver, breaking changes will happen without prior warning.
+
 **ProtoMerge** is a lightweight CLI tool written in Go for merging multiple Protobuf fragment files into a single consolidated `.proto` file.
 It is designed to simplify and automate the combination of partial protobuf service definitions, messages, enums, and RPCs from scattered fragment files.
 
