@@ -42,6 +42,8 @@ protomerge --input path/to/fragments --output merged/output.proto --package mypa
 * `--package` - protobuf package name for the generated file (default: `main`)
 * `--go_package` - optional Go package option string for the generated file
 * `--minify` - whether to minify the generated protobuf file (default: `false`)
+* `--unify` - unify the service definitions into one service in the output file, when `--service` is not used this defaults to the name of the first service protomerge encounters while processing the input. (default: `false`)
+* `--service` - name of the service to be generated when `--unify` is used.
 
 ---
 
