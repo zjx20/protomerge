@@ -4,11 +4,11 @@
 > **Internal Tool – Minimal Support**
 > This project is developed for internal use only.
 > It is not actively supported, maintained, or guaranteed to be stable for external use.
-
-* **Versioning:** No semantic versioning, changes may be breaking without notice.
-* **Support:** Minimal to none. If it breaks, you keep both pieces.
-* **Compatibility:** May only work for our internal protobuf structure.
-* **Legacy Mode:** Supported, but frozen.
+>
+> * **Versioning:** No semantic versioning, changes may be breaking without notice.
+> * **Support:** Minimal to none. If it breaks, you keep both pieces.
+> * **Compatibility:** May only work for our internal protobuf structure.
+> * **Legacy Mode:** Supported, but frozen.
 
 ## Overview
 
