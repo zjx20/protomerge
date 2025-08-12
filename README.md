@@ -1,81 +1,133 @@
-# ProtoMerge
+# protomerge
 
-> [!warning]
-> ProtoMerge does **not** follow semver, breaking changes will happen without prior warning.
+> [!WARNING]
+> **Internal Tool – Minimal Support**
+> This project is developed for internal use only.
+> It is not actively supported, maintained, or guaranteed to be stable for external use.
 
-**ProtoMerge** is a lightweight CLI tool written in Go for merging multiple Protobuf fragment files into a single consolidated `.proto` file.
-It is designed to simplify and automate the combination of partial protobuf service definitions, messages, enums, and RPCs from scattered fragment files.
+* **Versioning:** No semantic versioning, changes may be breaking without notice.
+* **Support:** Minimal to none. If it breaks, you keep both pieces.
+* **Compatibility:** May only work for our internal protobuf structure.
+* **Legacy Mode:** Supported, but frozen.
 
-ProtoMerge is used internally at [Judica](https://judica.app) to generate unified protobuf files from modular fragments across projects.
+## Overview
 
-> [!caution]
-> ProtoMerge is experimental and may lack comprehensive validation or advanced protobuf features.
+**protomerge** merges multiple partial Protocol Buffers (`.partial.proto`) files into a single `.proto` file.
+It’s meant for splitting large `.proto` definitions into smaller chunks for internal maintainability, **not** for general-purpose protobuf processing.
+
+By default, `protomerge` looks for `.partial.proto` files.
+A legacy mode (`--legacy-fragment`) exists for older `.fragment.proto` naming, but it is deprecated.
 
 ## Features
 
-* 🔀 Merge multiple `.fragment.proto` files into a single `.proto` output
-* 🧱 Extract and combine `service`, `message`, `enum`, and `rpc` blocks
-* ⚙️ Configurable package name and Go package option for the generated file
-* 📁 Recursively processes input directories for fragments
-* 🧹 Minifies the output by removing unnecessary whitespace and comments (optional)
-* 💡 Lightweight and minimal dependencies (pure Go)
+* Merge **top-level** `message`, `enum`, and `service`/`rpc` definitions into one `.proto` file.
+* Optionally unify multiple service definitions into a single service.
+* Automatically sets `package` and `go_package` options.
+* Supports output minification.
 
-## Install
+## Installation
 
 ```bash
-go install gitlab.com/judica-app/protomerge/cmd/protomerge@latest
+go install github.com/yourname/protomerge@latest
 ```
 
 ## Usage
 
-> [!note]
-> ProtoMerge is a CLI tool designed for local invocation or automation in build pipelines.
+```bash
+protomerge \
+  --input ./protos \
+  --output merged.proto \
+  --package mypackage \
+  --go_package "github.com/example/project/mypackage" \
+  --unify \
+  --service MyUnifiedService
+```
+
+## CLI Flags
+
+* `--input` **(required)**
+  Directory containing `.partial.proto` files to merge.
+  *(With `--legacy-fragment`, looks for `.fragment.proto` files instead.)*
+
+* `--output` *(default: `output.proto`)*
+  Output `.proto` file path.
+
+* `--package` *(default: `main`)*
+  Protobuf `package` name for the generated file.
+
+* `--go_package` *(optional)*
+  Go `option go_package` string for the generated file.
+
+* `--minify` *(default: `false`)*
+  Minify the generated protobuf file.
+
+* `--unify` *(default: `false`)*
+  Unify all service definitions into one service in the output file.
+  If `--service` is **not** used, defaults to the first service encountered.
+
+* `--service` *(optional)*
+  Service name to use when `--unify` is enabled.
+
+* `--legacy-fragment` *(default: `false`)*
+  Enable legacy behaviour of pulling in `.fragment.proto` files.
+  **Deprecated:** No new features will be added in legacy mode.
+
+> [!WARNING]
+> --legacy-fragment is deprecated and not recommended for new projects.
+> Support will remain for compatibility, but only `.partial.proto` will receive updates.
+
+## How Parsing Works
+
+The parser is intentionally simple and assumes well-formed protobuf:
+
+* Only **top-level** `message`, `enum`, and `rpc` declarations are merged.
+* Nested messages/enums are **ignored**.
+* Braces inside strings or comments are **not** accounted for, malformed formatting may break parsing.
+
+## Example
+
+**`user.partial.proto`**
+
+```proto
+message User {
+  string id = 1;
+  string name = 2;
+}
+```
+
+**`account.partial.proto`**
+
+```proto
+message Account {
+  string id = 1;
+  string owner_id = 2;
+}
+```
+
+Run:
 
 ```bash
-protomerge --input path/to/fragments --output merged/output.proto --package mypackage --go_package github.com/myorg/mypkg
+protomerge --input ./proto --output combined.proto --package example
 ```
 
-### CLI Flags
+Produces:
 
-* `--input` (required) - directory containing `.fragment.proto` files to merge
-* `--output` - output `.proto` file path (default: `output.proto`)
-* `--package` - protobuf package name for the generated file (default: `main`)
-* `--go_package` - optional Go package option string for the generated file
-* `--minify` - whether to minify the generated protobuf file (default: `false`)
-* `--unify` - unify the service definitions into one service in the output file, when `--service` is not used this defaults to the name of the first service protomerge encounters while processing the input. (default: `false`)
-* `--service` - name of the service to be generated when `--unify` is used.
+```proto
+syntax = "proto3";
 
----
+package example;
 
-### Example
+message User {
+  string id = 1;
+  string name = 2;
+}
 
-Given a folder of protobuf fragment files:
-
+message Account {
+  string id = 1;
+  string owner_id = 2;
+}
 ```
-fragments/
-├── user.fragment.proto
-├── auth.fragment.proto
-└── common.fragment.proto
-```
-
-Running:
-
-```bash
-protomerge --input fragments --output proto/merged.proto --package judica.api --go_package github.com/judica/api/proto
-```
-
-Produces a single `merged.proto` file that combines imports, messages, enums, and RPC service definitions,
-**and minifies the output by removing unnecessary whitespace and comments.**
-
----
 
 ## License
 
-This project is licensed under the **BSD-3-Clause license**.
-You are free to use, modify, and distribute the software under the terms of the BSD-3-Clause license.
-
-See [`LICENSE`](./LICENSE) for full details.
-
-## Contact
-
-Questions? Reach out to [opensource@judica.app](mailto:opensource@judica.app).
+MIT - but again, **internal tool**. Use outside our environment at your own risk.

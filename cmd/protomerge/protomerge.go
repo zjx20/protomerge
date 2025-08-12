@@ -113,6 +113,7 @@ func main() {
 	minify := flag.Bool("minify", false, "Minify the generated proto file")
 	unify := flag.Bool("unify", false, "Unify the service definitions into a single service, regardless of the input fragments. Service name will be the first service found in the input fragments, this is not always consistent so it is recommended to provide a consistent service name via the --service flag")
 	service := flag.String("service", "", "Service name to use when unifying services. If not provided, the first service found in the input fragments will be used.")
+	legacyFragment := flag.Bool("legacy-fragment", false, "Enable legacy mode to load .fragment.proto files instead of .partial.proto.")
 
 	flag.Parse()
 
@@ -160,6 +161,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	if *legacyFragment {
+		yellow := "\033[33m"
+		reset := "\033[0m"
+		fmt.Printf("%sNOTICE:%s .fragment.proto is legacy and no longer maintained.\n", yellow, reset)
+		fmt.Printf("%sFor new files, use .partial.proto to ensure compatibility with future improvements.%s\n", yellow, reset)
+	}
+
 	dir := filepath.Dir(outputPath)
 
 	dirInfo, err := os.Stat(dir)
@@ -197,7 +205,15 @@ func main() {
 			return fmt.Errorf("error accessing path '%s': %v", path, err)
 		}
 
-		if !d.IsDir() && strings.HasSuffix(d.Name(), ".fragment.proto") {
+		globSuffix := ""
+
+		if *legacyFragment {
+			globSuffix = ".fragment.proto"
+		} else {
+			globSuffix = ".partial.proto"
+		}
+
+		if !d.IsDir() && strings.HasSuffix(d.Name(), globSuffix) {
 			content, err := os.ReadFile(path)
 			if err != nil {
 				return fmt.Errorf("error reading file '%s': %v", path, err)
