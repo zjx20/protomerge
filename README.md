@@ -76,14 +76,6 @@ protomerge \
 > --legacy-fragment is deprecated and not recommended for new projects.
 > Support will remain for compatibility, but only `.partial.proto` will receive updates.
 
-## How Parsing Works
-
-The parser is intentionally simple and assumes well-formed protobuf:
-
-* Only **top-level** `message`, `enum`, and `rpc` declarations are merged.
-* Nested messages/enums are **ignored**.
-* Braces inside strings or comments are **not** accounted for, malformed formatting may break parsing.
-
 ## Example
 
 **`user.partial.proto`**
