@@ -28,7 +28,7 @@ A legacy mode (`--legacy-fragment`) exists for older `.fragment.proto` naming, b
 ## Installation
 
 ```bash
-go install github.com/yourname/protomerge@latest
+go install gitlab.com/judica-app/protomerge/cmd/protomerge@latest
 ```
 
 ## Usage
