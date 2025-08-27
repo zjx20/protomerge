@@ -1,34 +1,35 @@
 # protomerge
 
-> [!WARNING]
-> **Internal Tool – Minimal Support**
-> This project is developed for internal use only.
-> It is not actively supported, maintained, or guaranteed to be stable for external use.
+> \[!WARNING]
+> **Toy Project – Minimal Guarantees**
+> This is a personal experiment / hobby tool. It’s not polished, not officially supported, and may change or break without notice.
 >
-> * **Versioning:** No semantic versioning, changes may be breaking without notice.
-> * **Support:** Minimal to none. If it breaks, you keep both pieces.
-> * **Compatibility:** May only work for our internal protobuf structure.
-> * **Legacy Mode:** Supported, but frozen.
+> * **Versioning:** No promises of semantic versioning—breaking changes may appear at any time.
+> * **Support:** Basically none. If it breaks, you keep both pieces.
+> * **Compatibility:** Only tested against my own protobuf structure, so YMMV.
+> * **Legacy Mode:** Exists, but frozen in time.
+
+## Why I made this
+
+I had a bunch of really big `.proto` files that were painful to manage, so I hacked together this tool to split them into smaller pieces and stitch them back together when needed. It works well enough for my setup, but it’s definitely more of a “for fun / scratch-my-own-itch” project than a serious library.
 
 ## Overview
 
-**protomerge** merges multiple partial Protocol Buffers (`.partial.proto`) files into a single `.proto` file.
-It’s meant for splitting large `.proto` definitions into smaller chunks for internal maintainability, **not** for general-purpose protobuf processing.
+**protomerge** is a small Go tool that merges multiple partial Protocol Buffers (`.partial.proto`) files into one `.proto` file.
 
-By default, `protomerge` looks for `.partial.proto` files.
-A legacy mode (`--legacy-fragment`) exists for older `.fragment.proto` naming, but it is deprecated.
+By default it looks for `.partial.proto` files. There’s also a legacy flag (`--legacy-fragment`) for older `.fragment.proto` files, but that’s deprecated and won’t see updates.
 
 ## Features
 
-* Merge **top-level** `message`, `enum`, and `service`/`rpc` definitions into one `.proto` file.
-* Optionally unify multiple service definitions into a single service.
-* Automatically sets `package` and `go_package` options.
-* Supports output minification.
+* Merge **top-level** `message`, `enum`, and `service`/`rpc` definitions into one `.proto`.
+* Can unify multiple services into a single service.
+* Automatically sets `package` and `go_package`.
+* Optional minification.
 
 ## Installation
 
 ```bash
-go install gitlab.com/judica-app/protomerge/cmd/protomerge@latest
+go install gitlab.com/its-astro/protomerge/cmd/protomerge@latest
 ```
 
 ## Usage
@@ -46,35 +47,33 @@ protomerge \
 ## CLI Flags
 
 * `--input` **(required)**
-  Directory containing `.partial.proto` files to merge.
-  *(With `--legacy-fragment`, looks for `.fragment.proto` files instead.)*
+  Directory with `.partial.proto` files.
+  *(With `--legacy-fragment`, looks for `.fragment.proto` instead.)*
 
 * `--output` *(default: `output.proto`)*
-  Output `.proto` file path.
+  Path to the generated `.proto` file.
 
 * `--package` *(default: `main`)*
-  Protobuf `package` name for the generated file.
+  The `package` name in the output.
 
 * `--go_package` *(optional)*
-  Go `option go_package` string for the generated file.
+  Sets the `option go_package` string.
 
 * `--minify` *(default: `false`)*
-  Minify the generated protobuf file.
+  Compresses the output for minimal size.
 
 * `--unify` *(default: `false`)*
-  Unify all service definitions into one service in the output file.
-  If `--service` is **not** used, defaults to the first service encountered.
+  Combine all services into one. Defaults to the first service if `--service` is not set.
 
 * `--service` *(optional)*
-  Service name to use when `--unify` is enabled.
+  Name of the unified service when `--unify` is on.
 
 * `--legacy-fragment` *(default: `false`)*
-  Enable legacy behaviour of pulling in `.fragment.proto` files.
-  **Deprecated:** No new features will be added in legacy mode.
+  Use old `.fragment.proto` naming.
+  **Deprecated:** Frozen, no new features.
 
-> [!WARNING]
-> --legacy-fragment is deprecated and not recommended for new projects.
-> Support will remain for compatibility, but only `.partial.proto` will receive updates.
+> \[!WARNING]
+> `--legacy-fragment` is just here for backwards compatibility. Please don’t use it for new stuff.
 
 ## Example
 
@@ -122,4 +121,4 @@ message Account {
 
 ## License
 
-MIT - but again, **internal tool**. Use outside our environment at your own risk.
+MIT – but remember, this is a **toy project**. Use it at your own risk.
