@@ -1,6 +1,6 @@
-# protomerge
+# ProtoMerge
 
-> \[!WARNING]
+> [!WARNING]
 > **Toy Project – Minimal Guarantees**
 > This is a personal experiment / hobby tool. It’s not polished, not officially supported, and may change or break without notice.
 >
@@ -72,7 +72,7 @@ protomerge \
   Use old `.fragment.proto` naming.
   **Deprecated:** Frozen, no new features.
 
-> \[!WARNING]
+> [!WARNING]
 > `--legacy-fragment` is just here for backwards compatibility. Please don’t use it for new stuff.
 
 ## Example
