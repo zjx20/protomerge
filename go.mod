@@ -1,4 +1,4 @@
-module gitlab.com/judica-app/protomerge
+module gitlab.com/its-astro/protomerge
 
 go 1.24.4
 
