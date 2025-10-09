@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"gitlab.com/judica-app/dirhash"
-	parseenum "gitlab.com/judica-app/protomerge/internal/parse-enum"
-	parsemessage "gitlab.com/judica-app/protomerge/internal/parse-message"
-	parserpc "gitlab.com/judica-app/protomerge/internal/parse-rpc"
+	parseenum "gitlab.com/its-astro/protomerge/internal/parse-enum"
+	parsemessage "gitlab.com/its-astro/protomerge/internal/parse-message"
+	parserpc "gitlab.com/its-astro/protomerge/internal/parse-rpc"
 )
 
 func minifyProto(input string) string {
