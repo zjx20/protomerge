@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"gitlab.com/judica-app/dirhash"
+	"gitlab.com/its-astro/dirhash"
 	parseenum "gitlab.com/its-astro/protomerge/internal/parse-enum"
 	parsemessage "gitlab.com/its-astro/protomerge/internal/parse-message"
 	parserpc "gitlab.com/its-astro/protomerge/internal/parse-rpc"
