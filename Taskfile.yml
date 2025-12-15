@@ -13,6 +13,7 @@ tasks:
       - go mod tidy
       - echo "Done."
     silent: true
+
   build:
     deps:
       - tidy
@@ -22,12 +23,19 @@ tasks:
       - go build -o {{.OUTDIR}}/bin/protomerge ./cmd/protomerge
       - echo "Done."
     silent: true
+
   run:
-    desc: "Run the Go binary"
+    desc: "Run the Go binary with default test"
     deps:
       - build
     cmds:
       - echo "Running binary..."
-      - ./{{.OUTDIR}}/bin/protomerge
+      - ./{{.OUTDIR}}/bin/protomerge --input ./proto_all --output ./output_merged
     silent: true
 
+  clean:
+    desc: "Clean build artifacts and output"
+    cmds:
+      - rm -rf {{.OUTDIR}} output_merged
+      - echo "Cleaned."
+    silent: true

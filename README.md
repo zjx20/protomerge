@@ -1,124 +1,157 @@
 # ProtoMerge
 
-> [!WARNING]
-> **Toy Project – Minimal Guarantees**
-> This is a personal experiment / hobby tool. It’s not polished, not officially supported, and may change or break without notice.
->
-> * **Versioning:** No promises of semantic versioning—breaking changes may appear at any time.
-> * **Support:** Basically none. If it breaks, you keep both pieces.
-> * **Compatibility:** Only tested against my own protobuf structure, so YMMV.
-> * **Legacy Mode:** Exists, but frozen in time.
+A Go tool that merges multiple Protocol Buffers (`.proto`) files into consolidated files, automatically handling imports and grouping by package and syntax version.
 
-## Why I made this
-
-I had a bunch of really big `.proto` files that were painful to manage, so I hacked together this tool to split them into smaller pieces and stitch them back together when needed. It works well enough for my setup, but it’s definitely more of a “for fun / scratch-my-own-itch” project than a serious library.
-
-## Overview
-
-**protomerge** is a small Go tool that merges multiple partial Protocol Buffers (`.partial.proto`) files into one `.proto` file.
-
-By default it looks for `.partial.proto` files. There’s also a legacy flag (`--legacy-fragment`) for older `.fragment.proto` files, but that’s deprecated and won’t see updates.
+> **Note:** This project is forked from [gitlab.com/its-astro/protomerge](https://gitlab.com/its-astro/protomerge) and has been significantly modified to support merging all `.proto` files with automatic package/syntax grouping and smart import handling.
 
 ## Features
 
-* Merge **top-level** `message`, `enum`, and `service`/`rpc` definitions into one `.proto`.
-* Can unify multiple services into a single service.
-* Automatically sets `package` and `go_package`.
-* Optional minification.
+- **Automatic Grouping**: Groups `.proto` files by `package` and `syntax` (proto2/proto3), generating separate merged files for each combination
+- **Smart Import Handling**: Automatically removes internal imports (files being merged together) while preserving external imports
+- **Comment Preservation**: Retains comments associated with messages, enums, and services
+- **Deduplication**: Prevents duplicate messages, enums, and imports in the merged output
+- **Service Unification**: Optionally combines multiple services into a single unified service
+- **Optional Minification**: Compress output for minimal file size
 
 ## Installation
 
 ```bash
-go install gitlab.com/its-astro/protomerge/cmd/protomerge@latest
+go install github.com/zjx20/protomerge/cmd/protomerge@latest
+```
+
+Or build from source:
+
+```bash
+git clone https://github.com/zjx20/protomerge.git
+cd protomerge
+go build ./cmd/protomerge/
 ```
 
 ## Usage
 
+### Basic Usage
+
 ```bash
-protomerge \
-  --input ./protos \
-  --output merged.proto \
-  --package mypackage \
-  --go_package "github.com/example/project/mypackage" \
-  --unify \
-  --service MyUnifiedService
+# Merge all .proto files in a directory
+protomerge --input ./protos --output ./merged
+
+# Only process files with a specific package
+protomerge --input ./protos --output ./merged --filter-package mypackage.v1
+
+# Only process proto3 files
+protomerge --input ./protos --output ./merged --filter-syntax proto3
 ```
 
-## CLI Flags
+### CLI Flags
 
-* `--input` **(required)**
-  Directory with `.partial.proto` files.
-  *(With `--legacy-fragment`, looks for `.fragment.proto` instead.)*
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--input` | *(required)* | Directory containing `.proto` files to merge |
+| `--output` | `output` | Output directory for merged proto files |
+| `--minify` | `false` | Minify the generated proto files |
+| `--unify` | `false` | Unify all services into a single service |
+| `--service` | *(auto)* | Service name when using `--unify` (defaults to first found) |
+| `--filter-package` | *(none)* | Only process files with this package name |
+| `--filter-syntax` | *(none)* | Only process files with this syntax (`proto2` or `proto3`) |
 
-* `--output` *(default: `output.proto`)*
-  Path to the generated `.proto` file.
+## How It Works
 
-* `--package` *(default: `main`)*
-  The `package` name in the output.
+1. **Scan**: Recursively scans the input directory for all `.proto` files
+2. **Parse**: Extracts `syntax`, `package`, `imports`, `messages`, `enums`, and `services` from each file
+3. **Group**: Groups files by `package` + `syntax` combination
+4. **Filter Imports**: For each group, removes imports that reference files within the same group (since they'll be merged)
+5. **Merge**: Combines all definitions from files in each group
+6. **Output**: Generates one merged `.proto` file per group
 
-* `--go_package` *(optional)*
-  Sets the `option go_package` string.
+### Output Naming
 
-* `--minify` *(default: `false`)*
-  Compresses the output for minimal size.
+Output files are named using the pattern: `{package}_{syntax}.proto`
 
-* `--unify` *(default: `false`)*
-  Combine all services into one. Defaults to the first service if `--service` is not set.
-
-* `--service` *(optional)*
-  Name of the unified service when `--unify` is on.
-
-* `--legacy-fragment` *(default: `false`)*
-  Use old `.fragment.proto` naming.
-  **Deprecated:** Frozen, no new features.
-
-> [!WARNING]
-> `--legacy-fragment` is just here for backwards compatibility. Please don’t use it for new stuff.
+For example:
+- `warp_multi_agent_v1_proto3.proto`
+- `google_protobuf_proto3.proto`
+- `mypackage_proto2.proto`
 
 ## Example
 
-**`user.partial.proto`**
+### Input Files
 
+**`protos/user.proto`**
 ```proto
+syntax = "proto3";
+package example.v1;
+
+import "protos/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// User represents a user in the system.
 message User {
   string id = 1;
   string name = 2;
+  .example.v1.Status status = 3;
+  .google.protobuf.Timestamp created_at = 4;
 }
 ```
 
-**`account.partial.proto`**
-
+**`protos/common.proto`**
 ```proto
-message Account {
-  string id = 1;
-  string owner_id = 2;
+syntax = "proto3";
+package example.v1;
+
+enum Status {
+  UNKNOWN = 0;
+  ACTIVE = 1;
+  INACTIVE = 2;
 }
 ```
 
-Run:
+### Command
 
 ```bash
-protomerge --input ./proto --output combined.proto --package example
+protomerge --input ./protos --output ./merged
 ```
 
-Produces:
+### Output
 
+**`merged/example_v1_proto3.proto`**
 ```proto
 syntax = "proto3";
 
-package example;
+package example.v1;
 
+import "google/protobuf/timestamp.proto";
+
+// User represents a user in the system.
 message User {
   string id = 1;
   string name = 2;
+  .example.v1.Status status = 3;
+  .google.protobuf.Timestamp created_at = 4;
 }
 
-message Account {
-  string id = 1;
-  string owner_id = 2;
+enum Status {
+  UNKNOWN = 0;
+  ACTIVE = 1;
+  INACTIVE = 2;
 }
 ```
 
+Notice that:
+- The import for `protos/common.proto` is removed (merged into the same file)
+- The import for `google/protobuf/timestamp.proto` is preserved (external package)
+- Comments are preserved
+
+## Use Cases
+
+- **Monorepo Proto Management**: Merge scattered proto definitions into consolidated files
+- **Code Generation**: Create single-file proto definitions for easier code generation
+- **Distribution**: Package proto definitions for external consumption
+- **Migration**: Consolidate legacy proto files with complex import structures
+
+## Acknowledgments
+
+This project is based on [protomerge](https://gitlab.com/its-astro/protomerge) by [Judica](https://gitlab.com/its-astro). The original tool was designed to merge `.partial.proto` fragment files. This fork extends the functionality to support merging all `.proto` files with automatic package/syntax grouping.
+
 ## License
 
-MIT – but remember, this is a **toy project**. Use it at your own risk.
+MIT
